@@ -14,7 +14,7 @@ DATABASE_URL="file:./dev.db" provider = "sqlite"
 DATABASE_URL="postgresql://..." npx prisma db push && npx prisma generate
 ```
 
-Docker-образ API автоматически выполняет `prisma db push` при старте.
+Docker Compose выбирает PostgreSQL при сборке образа API и запускает `prisma db push` при старте. Для Compose редактировать схему вручную не требуется.
 
 ## Docker Compose
 

@@ -23,6 +23,8 @@ services:
     build:
       context: .
       dockerfile: infra/docker/api.Dockerfile
+      args:
+        DATABASE_PROVIDER: postgresql
     environment:
       DATABASE_URL: postgresql://casearena:${POSTGRES_PASSWORD:-casearena}@postgres:5432/casearena?schema=public
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}

@@ -25,4 +25,4 @@ COPY --from=build /app/apps/web/.next/standalone /app
 COPY --from=build /app/apps/web/.next/static /app/apps/web/.next/static
 COPY --from=build /app/apps/web/public /app/apps/web/public
 
-CMD ["node", "apps/web/server.js"]
+CMD ["node", "server.js"]
