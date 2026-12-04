@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, it, beforeAll, afterAll, beforeEach } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service';
 import { EconomyBudgetService } from './economy-budget.service';
@@ -8,10 +12,16 @@ describe('EconomyBudgetService - Virtual Economy Control', () => {
   let service: EconomyBudgetService;
   let testUserId: string;
 
+  let databaseDirectory: string;
+  const originalDatabaseUrl = process.env.DATABASE_URL;
+
   beforeAll(async () => {
-    if (!process.env.DATABASE_URL) {
-      process.env.DATABASE_URL = 'file:./dev.db';
-    }
+    databaseDirectory = mkdtempSync(join(tmpdir(), 'casearena-test-'));
+    const databaseFile = join(databaseDirectory, 'test.db');
+    writeFileSync(databaseFile, '');
+    process.env.DATABASE_URL = `file:${databaseFile}`;
+    const cli = join(dirname(require.resolve('prisma/package.json')), require('prisma/package.json').bin.prisma);
+    execFileSync(process.execPath, [cli, 'db', 'push', '--skip-generate']);
     prisma = new PrismaService();
     await prisma.$connect();
     service = new EconomyBudgetService(prisma);
@@ -31,7 +41,13 @@ describe('EconomyBudgetService - Virtual Economy Control', () => {
   });
 
   afterAll(async () => {
-    await prisma.$disconnect();
+    try {
+      await prisma?.$disconnect();
+    } finally {
+      if (originalDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = originalDatabaseUrl;
+      if (databaseDirectory) rmSync(databaseDirectory, { recursive: true, force: true });
+    }
   });
 
   const testDate = '2099-01-01';
